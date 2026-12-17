@@ -50,7 +50,7 @@ export function renderSchema(schema: ScreenSchema, keyHint?: string | number): R
           padding: "0.5rem 0.75rem",
           border: "1px dashed #f97316",
           color: "#9a3412",
-          background: "#fff7ed",
+          background: "var(--fancy-surface,#fff7ed)",
           fontFamily: "ui-monospace, monospace",
           fontSize: 12,
         }}
