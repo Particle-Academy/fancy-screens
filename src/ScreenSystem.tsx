@@ -6,6 +6,16 @@ interface ScreenSystemProps {
   children?: ReactNode;
 }
 
+/** The names of the stores registered to one screen (`${screenId}.${name}`). */
+function storeKeysOf(stores: Map<string, RegisteredStore>, id: string): string[] {
+  const names: string[] = [];
+  for (const key of stores.keys()) {
+    const [screenId, name] = key.split(".");
+    if (screenId === id && name) names.push(name);
+  }
+  return names;
+}
+
 /**
  * Root provider for fancy-screens. Wrap your app once. Owns the screen
  * registry and a Map of registered Zustand stores. Without this,
@@ -16,62 +26,80 @@ export function ScreenSystem({ children }: ScreenSystemProps) {
   const storesRef = useRef<Map<string, RegisteredStore>>(new Map());
   const [registryVersion, setRegistryVersion] = useState(0);
 
-  const value = useMemo<ScreenSystemValue>(() => {
+  // Every registration per key, oldest first. The last one is the live store, so
+  // when two components register one name, either can leave without taking it.
+  const registrationsRef = useRef<Map<string, RegisteredStore[]>>(new Map());
+
+  // Built once: an effect may depend on these functions. If they changed with
+  // the registry, an effect that registers something would undo and redo itself
+  // forever, because registering is what changes the registry.
+  const actions = useMemo(() => {
+    const registry = registryRef.current;
+    const stores = storesRef.current;
+    const registrations = registrationsRef.current;
     const bump = () => setRegistryVersion((v) => v + 1);
+
+    // Keep the owning screen's storeKeys equal to what is registered for it.
+    const syncStoreKeys = (screenId: string | undefined) => {
+      const screen = screenId ? registry.get(screenId) : undefined;
+      if (screen) registry.set(screen.id, { ...screen, storeKeys: storeKeysOf(stores, screen.id) });
+    };
+
     return {
-      registry: registryRef.current,
-      registryVersion,
-      stores: storesRef.current,
-      registerScreen: (meta) => {
-        registryRef.current.set(meta.id, meta);
+      registerScreen: (meta: ScreenMeta) => {
+        // A child's effect runs before its parent's, so the stores inside a
+        // screen are registered before the screen is. Pick them up here.
+        const storeKeys = [...new Set([...meta.storeKeys, ...storeKeysOf(stores, meta.id)])];
+        registry.set(meta.id, { ...meta, storeKeys });
         bump();
       },
-      updateScreen: (id, patch) => {
-        const existing = registryRef.current.get(id);
+      updateScreen: (id: string, patch: Partial<ScreenMeta>) => {
+        const existing = registry.get(id);
         if (!existing) return;
-        registryRef.current.set(id, { ...existing, ...patch });
+        registry.set(id, { ...existing, ...patch });
         bump();
       },
-      unregisterScreen: (id) => {
-        registryRef.current.delete(id);
+      unregisterScreen: (id: string) => {
+        registry.delete(id);
         // Drop any stores registered to this screen so the maps don't drift.
         const prefix = `${id}.`;
-        for (const key of storesRef.current.keys()) {
-          if (key.startsWith(prefix)) storesRef.current.delete(key);
+        for (const key of stores.keys()) {
+          if (!key.startsWith(prefix)) continue;
+          stores.delete(key);
+          registrations.delete(key);
         }
         bump();
       },
-      registerStore: (key, store) => {
-        storesRef.current.set(key, store);
-        // Patch the storeKeys array on the owning screen so consumers can
-        // enumerate stores without scanning the global map.
-        const [screenId, storeName] = key.split(".");
-        if (screenId && storeName) {
-          const existing = registryRef.current.get(screenId);
-          if (existing && !existing.storeKeys.includes(storeName)) {
-            registryRef.current.set(screenId, {
-              ...existing,
-              storeKeys: [...existing.storeKeys, storeName],
-            });
-          }
-        }
+      registerStore: (key: string, store: RegisteredStore) => {
+        const [screenId] = key.split(".");
+        registrations.set(key, [...(registrations.get(key) ?? []), store]);
+        stores.set(key, store);
+        syncStoreKeys(screenId);
         bump();
         return () => {
-          storesRef.current.delete(key);
-          if (screenId && storeName) {
-            const existing = registryRef.current.get(screenId);
-            if (existing) {
-              registryRef.current.set(screenId, {
-                ...existing,
-                storeKeys: existing.storeKeys.filter((n) => n !== storeName),
-              });
-            }
+          const left = [...(registrations.get(key) ?? [])];
+          const index = left.lastIndexOf(store);
+          if (index === -1) return;
+          left.splice(index, 1);
+          const live = left[left.length - 1];
+          if (live) {
+            registrations.set(key, left);
+            stores.set(key, live);
+          } else {
+            registrations.delete(key);
+            stores.delete(key);
           }
+          syncStoreKeys(screenId);
           bump();
         };
       },
     };
-  }, [registryVersion]);
+  }, []);
+
+  const value = useMemo<ScreenSystemValue>(
+    () => ({ registry: registryRef.current, registryVersion, stores: storesRef.current, ...actions }),
+    [registryVersion, actions],
+  );
 
   return (
     <ScreenSystemContext.Provider value={value}>{children}</ScreenSystemContext.Provider>

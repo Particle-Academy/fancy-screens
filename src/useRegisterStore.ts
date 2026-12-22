@@ -33,12 +33,14 @@ import { useScreenSystem } from "./ScreenSystem.context";
  */
 export function useRegisterStore<T>(name: string, store: StoreApi<T>): void {
   const screen = useScreen();
-  const system = useScreenSystem();
+  // Only the function, never the whole system: that value changes with every
+  // registration, including the one this effect makes.
+  const { registerStore } = useScreenSystem();
 
   useEffect(() => {
     const key = `${screen.id}.${name}`;
     // Cast to StoreApi<unknown> for the registry — we lose T at the
     // boundary, which is fine because consumers re-type when they read.
-    return system.registerStore(key, store as unknown as StoreApi<unknown>);
-  }, [screen.id, name, store, system]);
+    return registerStore(key, store as unknown as StoreApi<unknown>);
+  }, [screen.id, name, store, registerStore]);
 }

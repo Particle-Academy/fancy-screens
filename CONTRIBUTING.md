@@ -16,7 +16,7 @@ npm test        # builds, then node --test tests/*.test.mjs
 
 ## Tests
 
-Tests live in `tests/` (`ScreenSwitcher.test.mjs`, `doc.test.mjs`,
+Tests live in `tests/` (`ScreenSwitcher.test.mjs`, `doc.test.mjs`, `register-store.test.mjs`,
 `substrate-conformance.test.mjs`) and run against the built `dist/`, which is
 why `npm test` builds first.
 

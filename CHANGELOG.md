@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/), 
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-22
+
 ### Security
 
 - Patch the cross-spawn development dependency tree for GHSA-ghv9-86vm-4v8m on Windows; the published package is unchanged.
@@ -27,6 +29,14 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/), 
 
 ### Fixed
 
+- **`useRegisterStore()` no longer re-renders the app forever.** A screen with a
+  registered store kept every `useScreens()` and `useScreenSystem()` consumer
+  re-rendering while nothing happened (about 65 times per animation frame),
+  without a console error. Upgrade; nothing else to do.
+- The functions on `useScreenSystem()` (`registerScreen`, `updateScreen`,
+  `unregisterScreen`, `registerStore`) keep their identity between renders, so
+  an effect can depend on them. Depend on the function, not on the whole value,
+  which still changes with every registry change.
 - **Docs:** the README mentioned `<InertiaSchemaScreen>` as if this package provided it. It ships in `@particle-academy/fancy-inertia`, and the README now says so (the Inertia and SchemaMode guides already imported it from there). Docs only; nothing to do.
 - **`CHANGELOG.md` is now in the published tarball.** `files` did not whitelist it, so npm never shipped it — and this package puts breaking changes in MINOR releases and tells you in the README to read the entry before taking one. The instruction existed for the author, who has the file, and not for the consumer, who is the only one being instructed. Nothing for you to do; the file simply arrives from this release on.
 
