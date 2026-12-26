@@ -33,7 +33,11 @@ async function mount(node) {
   return show;
 }
 
-const settle = () => new Promise((resolve) => setTimeout(resolve, 60));
+/** Time alone is not enough: on a busy machine the timer can fire before React has had a turn. Bounded, so a render loop still shows. */
+const settle = async () => {
+  await new Promise((resolve) => setTimeout(resolve, 60));
+  for (let turn = 0; turn < 20; turn++) await new Promise((resolve) => setImmediate(resolve));
+};
 
 function Probe({ into }) {
   into.renders = (into.renders ?? 0) + 1;
