@@ -1,6 +1,6 @@
 {
   "name": "@particle-academy/fancy-screens",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "description": "Cross-surface coordination layer for Human+ apps — a screen registry, agent-presence rendering, schema-driven mode, and Zustand-store registration so agents can introspect and operate any surface.",
   "repository": {
     "type": "git",

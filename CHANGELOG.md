@@ -6,6 +6,8 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/), 
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-26
+
 ### Changed
 
 - The active `FauxClientScreenThumbnail` ring follows the theme's `--fancy-accent`. **Nothing to do:** with no accent set it stays indigo.
