@@ -48,8 +48,8 @@ export function renderSchema(schema: ScreenSchema, keyHint?: string | number): R
         data-fancy-schema-unknown=""
         style={{
           padding: "0.5rem 0.75rem",
-          border: "1px dashed #f97316",
-          color: "#9a3412",
+          border: "1px dashed var(--fancy-border,#f97316)",
+          color: "var(--fancy-text,#9a3412)",
           background: "var(--fancy-surface,#fff7ed)",
           fontFamily: "ui-monospace, monospace",
           fontSize: 12,

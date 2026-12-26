@@ -6,6 +6,14 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/), 
 
 ## [Unreleased]
 
+### Changed
+
+- The active `FauxClientScreenThumbnail` ring follows the theme's `--fancy-accent`. **Nothing to do:** with no accent set it stays indigo.
+
+### Fixed
+
+- The "Unknown schema component" notice themes its text and border together with its background. Under a theme with a dark `--fancy-surface`, its fixed dark text could not be read.
+
 ## [0.7.2] - 2026-12-22
 
 ### Security

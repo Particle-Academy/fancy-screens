@@ -21,7 +21,7 @@ export function FauxClientScreenThumbnail({
       data-fancy-screens-thumbnail-frame=""
       data-thumbnail-variant={variant}
       data-screen-active={active ? "true" : "false"}
-      className={active ? "ring-2 ring-indigo-500 ring-offset-2" : undefined}
+      className={active ? "ring-2 ring-[color:var(--fancy-accent,var(--color-indigo-500))] ring-offset-2 dark:ring-[color:var(--fancy-accent-dark,var(--color-indigo-500))]" : undefined}
     >
       {children}
     </FauxClient>
